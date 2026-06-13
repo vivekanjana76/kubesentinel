@@ -29,7 +29,7 @@ param(
     [Parameter(Position = 0, Mandatory = $true)]
     [ValidateSet("up", "down", "status", "logs-app", "logs-webhook", "webhook-dev", "break-app",
                  "cluster-create", "image-build", "image-load", "helm-install", "manifests-apply",
-                 "verify-tools", "demo-reset", "live-demo")]
+                 "verify-tools", "demo-reset", "live-demo", "dashboard")]
     [string]$Target
 )
 
@@ -169,6 +169,16 @@ function Invoke-WebhookDev {
         Invoke-Native { .venv\Scripts\pip install -r requirements.txt }
     }
     Invoke-Native { .venv\Scripts\uvicorn agent.webhook:app --reload --host 0.0.0.0 --port 8000 }
+}
+
+function Invoke-Dashboard {
+    Write-Host "==> Starting KubeSentinel dashboard on http://127.0.0.1:8000/dashboard/ ..." -ForegroundColor Cyan
+    if (-not (Test-Path ".venv")) {
+        Write-Host "Creating virtual environment..." -ForegroundColor Yellow
+        Invoke-Native { py -3.12 -m venv .venv }
+        Invoke-Native { .venv\Scripts\pip install -r requirements.txt }
+    }
+    Invoke-Native { .venv\Scripts\python -m agent.cli dashboard }
 }
 
 function Invoke-BreakApp {
@@ -343,4 +353,5 @@ switch ($Target) {
     "verify-tools"     { Invoke-VerifyTools }
     "demo-reset"       { Invoke-DemoReset }
     "live-demo"        { Invoke-LiveDemo }
+    "dashboard"        { Invoke-Dashboard }
 }

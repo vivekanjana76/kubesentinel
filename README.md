@@ -65,6 +65,21 @@ py -3.12 -m agent.cli demo --scenario OOMKilled
 
 ---
 
+## Live Dashboard
+
+A futuristic, neon-on-dark web dashboard visualizes the agent operating in real time — the 8-node LangGraph pipeline lighting up node-by-node, an animated confidence gauge, the RCA report, RAG runbook hits, and measured metrics. It's served by the same FastAPI app (no Node toolchain), and runs **fully offline**: synthetic incidents stream live over Server-Sent Events even before any credentials are configured.
+
+```powershell
+py -3.12 -m agent.cli dashboard
+# → http://127.0.0.1:8000/dashboard/
+```
+
+![KubeSentinel Dashboard](docs/assets/dashboard.png)
+
+It runs in **SIMULATED** mode (deterministic scripted reasoning) until an `OPENROUTER_API_KEY` is set, then flips to **LIVE** (real Llama 3.3 70B) with no other changes. See [docs/dashboard.md](docs/dashboard.md) for the API, modes, and screenshot guidance.
+
+---
+
 ## Measured Performance
 
 | Metric | Value | Notes |
@@ -104,11 +119,12 @@ KubeSentinel/
 │   ├── nodes/              # 7 node implementations + routing logic
 │   ├── llm/factory.py      # OpenRouter/Gemini + structured-output fallback
 │   ├── tools/              # MockToolkit, RealToolkit, safety guards, Slack approval
-│   └── rag/                # RAG pipeline: migrate, ingest, retriever
+│   ├── rag/                # RAG pipeline: migrate, ingest, retriever
+│   └── dashboard/          # FastAPI API + SSE + futuristic single-page UI
 ├── app/sacrificial/        # Intentionally broken FastAPI app (the workload)
 ├── infra/                  # Kind cluster config, K8s manifests, Helm values
 ├── docs/                   # Architecture, runbooks, safety, demo guide, metrics
-├── tests/                  # 133 tests: RAG, agent, tools, CLI (all mocked)
+├── tests/                  # 159 tests: RAG, agent, tools, CLI, dashboard (all mocked)
 ├── .github/workflows/      # CI: ruff lint + pytest on every push/PR
 ├── pyproject.toml          # Python project config
 └── requirements.txt        # Locked dependencies
@@ -125,6 +141,7 @@ KubeSentinel/
 | **3. Agent Skeleton** | LangGraph 8-node state machine, MockToolkit, OpenRouter reasoning, structured output with fallback, CLI, 44 tests | [#6](https://github.com/vivekanjana76/kubesentinel/pull/6) |
 | **4. Real Tools** | RealToolkit (K8s API, GitHub PRs, Slack notifications), 6 safety guards, dry-run mode, Slack emoji approval gate, webhook autotrigger, 122 tests | [#8](https://github.com/vivekanjana76/kubesentinel/pull/8) |
 | **5. Polish** | README rewrite, CI pipeline, measured metrics, architecture diagrams, demo recording guide, resume content | [#10](https://github.com/vivekanjana76/kubesentinel/pull/10) |
+| **6. Live Dashboard** | FastAPI-served futuristic UI, SSE live pipeline streaming, scripted offline mode, run store, 159 tests | [#11](https://github.com/vivekanjana76/kubesentinel/issues/11) |
 
 > Test counts shown cumulative.
 

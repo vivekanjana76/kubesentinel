@@ -11,14 +11,25 @@ AGENT_AUTOTRIGGER=false retains Phase 3 behavior: just logs and returns 200.
 """
 
 import logging
+import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
+
+# Windows consoles default to cp1252; reconfigure to UTF-8 so structlog can
+# render node events / RCA text (arrows, em dashes) without UnicodeEncodeError.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
 
 import structlog
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, Request
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from agent.dashboard.api import router as dashboard_router
 from agent.settings import settings
 from agent.state import AlertPayload
 
@@ -33,7 +44,18 @@ structlog.configure(
 
 log = structlog.get_logger()
 
-app = FastAPI(title="KubeSentinel Webhook Receiver", version="0.3.0")
+app = FastAPI(title="KubeSentinel", version="0.6.0")
+
+# ── Dashboard: JSON/SSE API + static single-page UI ──────────────────────────
+app.include_router(dashboard_router)
+
+_STATIC_DIR = Path(__file__).parent / "dashboard" / "static"
+app.mount("/dashboard", StaticFiles(directory=_STATIC_DIR, html=True), name="dashboard")
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+    return RedirectResponse(url="/dashboard/")
 
 
 # ── Pydantic models matching Alertmanager webhook payload schema ────────────────

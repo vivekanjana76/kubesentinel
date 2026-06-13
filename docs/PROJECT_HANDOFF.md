@@ -69,22 +69,37 @@ Deliverables:
 - `.env.example` cleanup: logical grouping, all vars documented
 - Repository housekeeping: MIT LICENSE, CONTRIBUTING.md, .gitignore additions
 
+### Phase 6: Live Dashboard — DONE
+**Issue:** [#11](https://github.com/vivekanjana76/kubesentinel/issues/11) · branch `feat/phase-6-dashboard`
+
+Deliverables:
+- `agent/dashboard/` — FastAPI router mounted on the webhook app: `/api/runs`, `/api/runs/{id}`, `/api/metrics`, and demo endpoints that drive `graph.stream(stream_mode="updates")` and emit one Server-Sent Event per node
+- Futuristic neon-on-dark single-page UI (`agent/dashboard/static/`) — animated 8-node pipeline, confidence gauge, RCA panel, RAG hits, metrics, run history; self-contained (no runtime framework), respects reduced-motion
+- `agent/llm/scripted.py` — scripted reasoning model so the dashboard is fully demoable offline (SIMULATED), auto-flips to LIVE Llama-3.3-70B when `OPENROUTER_API_KEY` is set; `DASHBOARD_SIMULATE` forces the showcase
+- In-memory run store (`runstore.py`) — bounded, non-persistent registry
+- CLI `dashboard` command + `make.ps1 dashboard` target
+- 26 dashboard tests (run store, scripted model, API + SSE) — all offline
+- `docs/dashboard.md`, README "Live Dashboard" section, this handoff
+
 ---
 
 ## Current State
 
-- **Branch:** `develop` (all phases merged)
-- **Tests:** 122 passing, fully mocked (no external services needed)
+- **Branch:** `develop` (Phases 1–5 merged; Phase 6 on `feat/phase-6-dashboard` → PR into `develop`)
+- **Tests:** 159 passing, fully mocked (no external services needed)
 - **Lint:** `ruff check .` clean
 - **CI:** GitHub Actions runs on every push/PR
 - **Demo mode:** `py -3.12 -m agent.cli demo --scenario OOMKilled` runs end-to-end with MockToolkit (no credentials needed)
 - **Live mode:** Requires Kind cluster + credentials in `.env` (see `docs/demo-flow.md`)
+- **Dashboard:** `py -3.12 -m agent.cli dashboard` → `http://127.0.0.1:8000/dashboard/` (offline-capable; see `docs/dashboard.md`)
 
 ---
 
 ## What's Left (User-Owned)
 
 1. **Demo video recording** — Follow `docs/demo-recording-guide.md`. Record with OBS Studio, edit with Clipchamp, save as `docs/assets/demo.gif`, push, and the README image link goes live.
+1a. **Dashboard screenshot** — Run `py -3.12 -m agent.cli dashboard`, launch a scenario, and capture `/dashboard/` as `docs/assets/dashboard.png` so the README/dashboard-doc images render.
+1b. **OpenRouter key** — Add `OPENROUTER_API_KEY` to `.env` to flip the dashboard (and CLI demo) from SIMULATED to LIVE Llama-3.3-70B reasoning.
 2. **Merge `develop` to `main`** — All phases are on `develop`. Final merge to `main` is the user's call.
 3. **Resume integration** — Copy measured metrics from `docs/resume-content.md` into resume and LinkedIn profile.
 
@@ -103,6 +118,7 @@ Deliverables:
 | `docs/demo-flow.md` | Full live demo script, Slack setup, troubleshooting |
 | `docs/demo-recording-guide.md` | Screen recording guide for demo video |
 | `docs/metrics.md` | Measured performance with methodology |
+| `docs/dashboard.md` | Live dashboard: launch, API, simulated vs live modes |
 | `docs/resume-content.md` | Resume bullets, LinkedIn entry, elevator pitches |
 | `.env.example` | All environment variables with documentation |
 | `.github/workflows/ci.yml` | CI pipeline definition |

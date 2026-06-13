@@ -40,6 +40,13 @@ class AgentSettings(BaseSettings):
     # Defined for Phase 4 long-context log analysis. Override via .env.
     google_gemini_model: str = "gemini-2.0-flash-exp"
 
+    # ── Dashboard (Phase 6) ──
+    # Force the dashboard's offline/deterministic showcase even when an
+    # OPENROUTER_API_KEY is present. The dashboard demo always uses synthetic
+    # incident data (MockToolkit) + canned runbook hits, so this only controls
+    # whether the `reason` node calls the real LLM (live) or the scripted one.
+    dashboard_simulate: bool = False
+
     # ── Agent runtime ──
     # Master switch: when False (Phase 3 default), the webhook just logs.
     # Phase 4 flips this to True to wire incoming alerts straight into the graph.

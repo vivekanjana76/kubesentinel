@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KubeSentinel — Live Dashboard</title>
+  <meta name="description" content="Autonomous AI SRE — live LangGraph agent dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="top">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="#2dd4bf" stroke-width="2.5"/>
+          <path d="M16 4 L16 28 M5 9 L27 21 M27 9 L5 21" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1>KubeSentinel</h1>
+        <p>Autonomous AI SRE — detect · investigate · diagnose · remediate</p>
+      </div>
+      <div class="spacer"></div>
+      <span id="mode-pill" class="pill simulated"><span class="dot"></span><span id="mode-text">simulated</span></span>
+    </header>
+
+    <!-- Scenario launcher -->
+    <div class="launcher" id="launcher"></div>
+
+    <!-- Metrics -->
+    <div class="metrics" id="metrics"></div>
+
+    <!-- Main grid -->
+    <div class="grid">
+      <!-- Left: pipeline + RCA -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <section class="panel">
+          <h2><span class="accent"></span> Agent pipeline</h2>
+
+          <div class="band-label">1 · DETECT / INVESTIGATE</div>
+          <div class="band" id="band-detect"></div>
+
+          <div class="band-label">2 · REASON</div>
+          <div class="band" id="band-reason"></div>
+          <div class="route-row" id="routes"></div>
+
+          <div class="band-label" style="margin-top:14px;">3 · ACT / REPORT</div>
+          <div class="band" id="band-act"></div>
+        </section>
+
+        <section class="panel">
+          <h2><span class="accent"></span> Root Cause Analysis</h2>
+          <div class="diag" id="diagnosis">Launch a scenario to watch the agent investigate and produce an RCA.</div>
+          <div id="fix-slot"></div>
+          <div class="rca" id="rca"></div>
+        </section>
+      </div>
+
+      <!-- Right: gauge + RAG + history -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <section class="panel">
+          <h2><span class="accent"></span> Confidence</h2>
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg width="132" height="132" viewBox="0 0 132 132">
+                <circle class="track" cx="66" cy="66" r="56"></circle>
+                <circle class="val" id="gauge-val" cx="66" cy="66" r="56"
+                        stroke-dasharray="351.86" stroke-dashoffset="351.86"></circle>
+              </svg>
+              <div class="label"><div><b id="gauge-num">—</b><small>CONFIDENCE</small></div></div>
+            </div>
+            <div class="gauge-legend">
+              <div><span class="k">≥ 0.70</span> → remediate</div>
+              <div><span class="k">&lt; 0.40</span> → re-investigate</div>
+              <div><span class="k">else</span> → escalate</div>
+              <div style="margin-top:8px;" id="status-line">idle</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2><span class="accent"></span> RAG runbook hits</h2>
+          <div id="rag"><div class="empty">No retrieval yet.</div></div>
+        </section>
+
+        <section class="panel">
+          <h2><span class="accent"></span> Recent runs</h2>
+          <div class="runs" id="runs"><div class="empty">No runs yet.</div></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="foot">
+      KubeSentinel · LangGraph · RAG · LLM tool-use —
+      <a href="https://github.com/vivekanjana76/kubesentinel" target="_blank" rel="noopener">github.com/vivekanjana76/kubesentinel</a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

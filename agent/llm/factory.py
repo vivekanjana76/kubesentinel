@@ -16,7 +16,7 @@ support; we want the reasoning node to "just work" across model swaps.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from langchain.chat_models import init_chat_model
@@ -54,6 +54,24 @@ def get_reasoning_llm() -> BaseChatModel:
         temperature=0.2,
         timeout=settings.openrouter_request_timeout,
     )
+
+
+def get_reasoning_llm_or_scripted(scenario: str) -> tuple[Any, str]:
+    """Return ``(llm, mode)`` for the dashboard demo path.
+
+    If ``OPENROUTER_API_KEY`` is set, returns the real reasoning model and
+    mode ``"live"``. Otherwise returns a per-scenario ``ScriptedReasoningLLM``
+    and mode ``"simulated"`` so the dashboard is fully demoable offline.
+
+    This is intentionally scoped to the dashboard — the CLI ``demo`` command
+    keeps requiring a real key, so the scripted model can never silently stand
+    in for the locked production model anywhere a real run is expected.
+    """
+    from agent.llm.scripted import ScriptedReasoningLLM  # noqa: PLC0415
+
+    if settings.openrouter_api_key:
+        return get_reasoning_llm(), "live"
+    return ScriptedReasoningLLM(scenario), "simulated"
 
 
 def get_log_analysis_llm() -> BaseChatModel:

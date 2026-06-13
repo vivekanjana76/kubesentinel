@@ -479,5 +479,23 @@ def demo_reset() -> None:
     typer.echo(f"{'=' * 60}\n  Demo reset complete.\n{'=' * 60}\n")
 
 
+@app.command()
+def dashboard(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind address."),
+    port: int = typer.Option(8000, "--port", "-p", help="Port to serve on."),
+    reload: bool = typer.Option(False, "--reload", help="Auto-reload on code changes (dev)."),
+) -> None:
+    """Serve the live dashboard (and webhook receiver) via uvicorn.
+
+    Open http://HOST:PORT/dashboard/ in a browser. With no OPENROUTER_API_KEY /
+    Supabase configured, the dashboard runs in SIMULATED mode — fully demoable
+    offline. Once credentials are set, it flips to LIVE automatically.
+    """
+    import uvicorn  # noqa: PLC0415
+
+    typer.echo(f"\nKubeSentinel dashboard -> http://{host}:{port}/dashboard/\n")
+    uvicorn.run("agent.webhook:app", host=host, port=port, reload=reload)
+
+
 if __name__ == "__main__":
     app()
